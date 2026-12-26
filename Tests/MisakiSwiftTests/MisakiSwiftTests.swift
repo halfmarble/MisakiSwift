@@ -65,3 +65,11 @@ let texts: [(originalText: String, britishPhonetization: String, americanPhoneit
   #expect(englishG2P.phonemize(text: "wait - then go").0.contains("—"))
   #expect(englishG2P.phonemize(text: "wait -then go").0.contains("—"))
 }
+
+// Temporary: print what the real tagger gives, to compare with Python Misaki
+@Test func testHyphen_PrintSamples() async throws {
+  let englishG2P = EnglishG2P(british: false)
+  for text in ["memory-bound", "well-known", "pre-fill", "on-device", "real-time", "twenty-one", "forty-one", "self-compassion", "senior-most", "four-limbed", "state-of-the-art", "long-term", "co-op", "re-entry", "30-year", "10-20", "a story - the end", "we can do it — later", "wait -then go", "wait--then go"] {
+    print("SAMPLE|\(text)|\(englishG2P.phonemize(text: text).0)|")
+  }
+}
