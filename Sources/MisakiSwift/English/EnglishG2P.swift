@@ -335,6 +335,17 @@ final public class EnglishG2P {
     }
   }
   
+  // True for a hyphen glued into a compound word, as in "self-compassion".
+  // Python Misaki leaves that hyphen in the word group, because spaCy tags it HYPH
+  // and not ":". NLTagger tags every hyphen .dash, so it has to be told apart here.
+  // A hyphen with a space on either side, or between two numbers, is still a dash.
+  static func joinsCompound(_ tokens: [MToken], at i: Int) -> Bool {
+    guard i > 0, i + 1 < tokens.count,
+          tokens[i].text == "-", tokens[i].whitespace.isEmpty, tokens[i - 1].whitespace.isEmpty,
+          let before = tokens[i - 1].text.last, let after = tokens[i + 1].text.first else { return false }
+    return (before.isLetter && (after.isLetter || after.isNumber)) || (before.isNumber && after.isLetter)
+  }
+
   func retokenize(_ tokens: [MToken]) -> [Any] {
     var words: [Any] = []
     var currency: String? = nil
@@ -366,21 +377,8 @@ final public class EnglishG2P {
           currency = token.text
           token.phonemes = ""
           token.`_`.rating = 4
-        } else if token.tag == .dash || (token.tag == .punctuation && token.text == "–") {
-          // A hyphen glued between word characters joins a compound and must
-          // not pause: "—" is a real token in Kokoro's vocabulary, so
-          // "self-compassion" was spoken in two pieces. A standalone dash,
-          // used as punctuation, keeps its pause.
-          //
-          // It emits a SPACE rather than an empty string. Emitting "" removes
-          // the pause but concatenates the two halves' phonemes with no
-          // boundary — sˈɛlf + kəmpˈæʃən becomes sˈɛlfkəmpˈæʃən — which fixes
-          // the pause and invents a new word. A space reproduces exactly what
-          // the spaced spelling produces.
-          let isGluedHyphen = token.text == "-"
-              && !token.`_`.prespace
-              && token.whitespace.isEmpty
-          token.phonemes = isGluedHyphen ? " " : "—"
+        } else if (token.tag == .dash && !EnglishG2P.joinsCompound(tokens, at: i)) || (token.tag == .punctuation && token.text == "–") {
+          token.phonemes = "—"
           token.`_`.rating = 3
         // `Lexicon.symbolSet[token.text] == nil` — a symbol that HAS a spoken
         // word must not be taken by the punctuation path. The tagger marks %,

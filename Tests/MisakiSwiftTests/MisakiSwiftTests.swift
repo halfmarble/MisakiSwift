@@ -73,3 +73,18 @@ let texts: [(originalText: String, britishPhonetization: String, americanPhoneit
   // Two written zeros, and exactly two.
   #expect(result.components(separatedBy: "zˈɪɹO").count - 1 == 2)
 }
+
+// A hyphen inside a compound does not pause, and matches Python Misaki
+@Test func testHyphen_InsideCompound() async throws {
+  let englishG2P = EnglishG2P(british: false)
+  #expect(englishG2P.phonemize(text: "memory-bound").0 == "mˈɛməɹibˌWnd")
+  #expect(englishG2P.phonemize(text: "long-term").0 == "lˈɔŋtˌɜɹm")
+  #expect(englishG2P.phonemize(text: "re-entry").0 == "ɹiˈɛntɹi")
+}
+
+// A hyphen used as a dash keeps its pause
+@Test func testHyphen_UsedAsDash() async throws {
+  let englishG2P = EnglishG2P(british: false)
+  #expect(englishG2P.phonemize(text: "wait - then go").0.contains("—"))
+  #expect(englishG2P.phonemize(text: "wait -then go").0.contains("—"))
+}

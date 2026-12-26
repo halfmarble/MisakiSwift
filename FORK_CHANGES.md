@@ -63,18 +63,22 @@ compounds in half: "self-compassion" was spoken in two pieces and transcribed ba
 compassion". A standalone dash used as punctuation should still pause, and still does.
 
 The original fix is YokiiDesu's, from
-[YokiiDesu/MisakiSwift](https://github.com/YokiiDesu/MisakiSwift) (Apache-2.0). This differs in
-one respect: **it emits a space rather than an empty string.** An empty string removes the pause
-and then concatenates the two halves' phonemes with no boundary, which fixes the pause and
-invents a new word:
+[YokiiDesu/MisakiSwift](https://github.com/YokiiDesu/MisakiSwift) (Apache-2.0). It emits an
+empty string for the hyphen. Versions 2.0.0 to 2.2.1 of this fork emitted a space instead.
 
-| written | empty string | space |
+**Changed after 2.2.1:** the hyphen now stays in its word group, as it does in Python Misaki.
+Both earlier versions made the hyphen its own token, so each half was looked up as a separate
+word and kept its full stress. The lexicon now sees the whole word:
+
+| written | with a space | now |
 |---|---|---|
-| senior-most | "Say your most" | "Senior most" |
-| four-limbed | "For lamb" | "For limbed" |
+| memory-bound | `mˈɛməɹi bˈWnd` | `mˈɛməɹibˌWnd` |
+| re-entry | `ɹˌA ˈɛntɹi` | `ɹiˈɛntɹi` |
 
-Over 20 hyphenated compounds: 14/20 transcribed back exactly with the empty string, 15/20 with
-a space, and the remaining differences are the recogniser rather than the voice.
+A hyphen with a space on either side, or between two numbers, still pauses. "wait -then go" had
+lost its pause and has it back. The idea is [@Glademist](https://github.com/Glademist)'s, from
+the comments on [#21](https://github.com/mlalma/MisakiSwift/pull/21). The audio has not been
+compared again since this change.
 
 ### A written decimal was read through a `Double` — since 2.1.0
 
