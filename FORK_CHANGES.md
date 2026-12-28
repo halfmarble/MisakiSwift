@@ -66,7 +66,7 @@ The original fix is YokiiDesu's, from
 [YokiiDesu/MisakiSwift](https://github.com/YokiiDesu/MisakiSwift) (Apache-2.0). It emits an
 empty string for the hyphen. Versions 2.0.0 to 2.2.1 of this fork emitted a space instead.
 
-**Changed after 2.2.1:** the hyphen now stays in its word group, as it does in Python Misaki.
+**Changed in 2.2.2:** the hyphen now stays in its word group, as it does in Python Misaki.
 Both earlier versions made the hyphen its own token, so each half was looked up as a separate
 word and kept its full stress. The lexicon now sees the whole word:
 
@@ -212,6 +212,7 @@ assertion that fails if the test's own premise stops holding, so a fix cannot pa
 | 2.1.1 | Short decimals no longer silently dropped |
 | 2.2.0 | `%`, `&`, `@` spoken; digits survive in mixed tokens; verb tense recovered |
 | 2.2.1 | Out-of-vocabulary fallback memoized, with lookup and hit stats |
+| 2.2.2 | A hyphen in a compound stays in its word group, so the whole word is looked up |
 
 ## Licence
 
